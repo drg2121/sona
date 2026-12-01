@@ -198,12 +198,13 @@ nav.tabs a.on{color:var(--accent)}
   background:var(--card);border-radius:18px;text-align:left;color:inherit}
 .today .gring{position:relative;width:44px;height:44px;flex:none;display:grid;place-items:center;color:var(--accent)}
 .today .gring svg{position:absolute;inset:0;width:44px;height:44px;transform:rotate(-90deg)}
-.today .gring circle{fill:none;stroke-width:5}
-.today .gring .tr{stroke:color-mix(in srgb,var(--ink) 12%,transparent)}
+.today .gring circle{fill:none;stroke-width:4}
+.today .gring .tr{stroke:color-mix(in srgb,var(--accent) 24%,transparent)}
 .today .gring .pr{stroke:var(--accent);stroke-linecap:round;transition:stroke-dasharray .4s}
 .today .gring.hit .pr{stroke:var(--ok)}
 .today .gring.hit{color:var(--ok)}
-.today .gring > svg.i{position:static;width:20px;height:20px;transform:none}
+.today .gring > svg.i{position:static;width:18px;height:18px;transform:none}
+.today .gring.hit{background:color-mix(in srgb,var(--ok) 14%,transparent);border-radius:50%}
 .today .gring.add{border-radius:50%;background:color-mix(in srgb,var(--accent) 16%,transparent)}
 .today .gring.add svg.i{width:22px;height:22px}
 .today .gx{flex:1;min-width:0}
@@ -780,6 +781,7 @@ function LocalBackend(){
     async state(){ return store.get(key(), {}); },
     async write(path, value){ const st = store.get(key(), {}); setPath(st, path, value); store.set(key(), st); },
     async addHistory(entry){ const id = "h" + Date.now().toString(36); await this.write("history/" + id, entry); return id; },
+    async addRead(sec){ const st = store.get(key(), {}); st.stats = st.stats || {}; const r = st.stats.read = st.stats.read || {}; r[dayKey()] = (r[dayKey()]||0) + sec; store.set(key(), st); },
     async addListened(sec, title){ const st = store.get(key(), {}); st.stats = st.stats || {}; st.stats.sec = (st.stats.sec||0) + sec; const days = st.stats.days = st.stats.days || {}; days[dayKey()] = (days[dayKey()]||0) + sec; if(title) st.stats.last = {book: title, at: Date.now()}; store.set(key(), st); },
   };
 }
@@ -847,6 +849,8 @@ async function FirebaseBackend(cfg){
     async write(path, value){ await D.set(uref(path), value); },
     async addHistory(entry){ const r = D.push(uref("history")); await D.set(r, entry); return r.key; },
     /* sec = total; days/AAAA-LL-ZZ = secunde ascultate în ziua aceea (le citește FamLink, cu același cont); last = ultima carte */
+    /* read/AAAA-LL-ZZ = secunde de citit textul (fără voce) în ziua aceea: intră în obiectivul zilnic */
+    async addRead(sec){ await D.update(uref("stats"), {[`read/${dayKey()}`]: D.increment(sec)}); },
     async addListened(sec, title){ const up = {sec: D.increment(sec), [`days/${dayKey()}`]: D.increment(sec)}; if(title) up.last = {book: title, at: Date.now()}; await D.update(uref("stats"), up); },
     /* access: new accounts ask, the admin approves from Profil */
     async isAdmin(){ return !!(await val(`ab/admins/${me().uid}`)); },
@@ -1399,8 +1403,15 @@ function goalProgress(){
   const g = ST.goal; if(!g || !g.n) return null;
   const today = dayKey();
   const done = g.kind === "ch" ? Object.values(ST.pos || {}).filter(p => p && p.done && p.at && dayKey(new Date(p.at)) === today).length
-    : Math.floor((((ST.stats || {}).days || {})[today] || 0) / 60);
+    : Math.floor(todaySeconds() / 60);
   return {done: Math.min(done, 999), n: g.n, unit: g.kind === "ch" ? (g.n === 1 ? "capitol" : "capitole") : "min", hit: done >= g.n};
+}
+/* seconds today: listening (the history has every session, also those before stats/days existed) plus reading the text */
+function todaySeconds(){
+  const today = dayKey(), s = ST.stats || {};
+  const hist = Object.values(ST.history || {}).filter(h => h && h.at && dayKey(new Date(h.at)) === today)
+    .reduce((a, h) => a + Math.max(0, (h.to || 0) - (h.from || 0)), 0);
+  return Math.max((s.days || {})[today] || 0, hist) + ((s.read || {})[today] || 0);
 }
 function chime(){
   try{
@@ -1415,14 +1426,14 @@ function checkGoal(){
   save("goal/hit", dayKey());
   if(ST.goal.sound !== false) chime();
   toast(`Ai atins obiectivul de azi: ${p.n} ${p.unit}. Bravo!`);
-  const g = $("#goalCard"); if(g) render();
+  const g = $("#goalCard"); if(g) setTimeout(render, 0);
 }
 function goalCard(streak){
   const p = goalProgress(), R = 19, L = 2 * Math.PI * R;
   const pct = p ? Math.min(1, p.done / p.n) : 0;
   const ring = !p ? `<span class="gring add">${icon("plus")}</span>`
     : `<span class="gring ${p.hit ? "hit" : ""}"><svg viewBox="0 0 44 44" aria-hidden="true"><circle class="tr" cx="22" cy="22" r="${R}"/>
-        ${pct > 0 ? `<circle class="pr" cx="22" cy="22" r="${R}" stroke-dasharray="${(L * pct).toFixed(1)} ${L.toFixed(1)}"/>` : ""}</svg>${p.hit ? icon("check") : ""}</span>`;
+        ${pct > 0 ? `<circle class="pr" cx="22" cy="22" r="${R}" stroke-dasharray="${(L * pct).toFixed(1)} ${L.toFixed(1)}"/>` : ""}</svg>${p.hit ? icon("check") : icon(ST.goal.kind === "ch" ? "lib" : "wave")}</span>`;
   const main = !p ? `<b>Pune-ți un obiectiv</b><small>Minute sau capitole pe zi</small>`
     : p.hit ? `<b>Obiectiv atins azi</b><small>${p.done} din ${p.n} ${p.unit}</small>`
     : `<b>${p.done} din ${p.n} ${p.unit}</b><small>${ST.goal.remind ? `Azi · amintire la ${ST.goal.remind}` : "Obiectivul de azi"}</small>`;
@@ -1518,6 +1529,7 @@ function viewHome(){
     playChapter(c.book, c.ch.id, {t: isDaily(c.book) ? (chapterDone(c.ch) ? 0 : null) : c.t}); });
   if(hero) root.querySelectorAll(".chs [data-c]").forEach(el => el.onclick = () => playChapter(hero, el.dataset.c, {open: true}));
   const gc = $("#goalCard"); if(gc) gc.onclick = goalSheet;
+  if(B && B.mode !== "cache") setTimeout(checkGoal, 600);     // reached before opening the app: celebrate once
 }
 
 let dailyMonth = null;
@@ -1953,6 +1965,20 @@ addEventListener("scroll", () => {
   }
   lastScrollY = y;
 }, {passive: true});
+/* reading counts toward the daily goal: every 15 s on a chapter's text, while the page is in front, the voice is
+   stopped and you scrolled or tapped in the last 3 minutes */
+let readAct = 0, readPend = 0;
+["scroll", "pointerdown", "keydown", "mousemove", "touchstart", "wheel"].forEach(ev =>
+  addEventListener(ev, () => { if(document.body.classList.contains("reading")) readAct = Date.now(); }, {passive: true}));
+function flushRead(){ if(readPend > 0 && B && B.addRead){ const s = readPend; readPend = 0; B.addRead(s).catch(() => {}); } }
+setInterval(() => {
+  if(!USER || !B || !document.body.classList.contains("reading") || document.visibilityState !== "visible") return;
+  if(!audio.paused || Date.now() - readAct > 180000) return;
+  ST.stats = ST.stats || {}; const r = ST.stats.read = ST.stats.read || {}; r[dayKey()] = (r[dayKey()] || 0) + 15;
+  readPend += 15; if(readPend >= 60) flushRead();
+  checkGoal();
+}, 15000);
+document.addEventListener("visibilitychange", () => { if(document.visibilityState === "hidden") flushRead(); });
 function highlightsOf(bookId, chId){
   return Object.entries(ST.hl || {}).filter(([k, v]) => v && v.book === bookId && (!chId || v.ch === chId) && ((BOOKS[bookId] || {}).chapters || {})[v.ch]).map(([k, v]) => ({k, ...v}));
 }
