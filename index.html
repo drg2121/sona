@@ -820,6 +820,14 @@ function chaptersOf(id){
   return Object.entries(b.chapters || {}).map(([cid, c]) => ({id: cid, ...c}))
     .sort((a, b) => (a.order||0) - (b.order||0) || String(a.title).localeCompare(b.title));
 }
+/* the book's own chapter numbers: „4 The Man Who…” is chapter 4 („The Man Who…”), the introduction has none.
+   Books whose titles carry no numbers keep the place in the list (1, 2, 3…). */
+const NUM_RE = /^(\d{1,3})[.)]?\s+(\S.*)$/;
+const ownNumbers = list => list.some(c => NUM_RE.test(c.title || ""));
+function chNum(c, i, own){ const m = NUM_RE.exec(c.title || ""); return m ? {n: m[1], t: m[2]} : {n: own ? "" : String(i + 1), t: c.title || ""}; }
+/* „Capitolul 4” / „Capitolul 3 din 17”; nothing for the introduction or the conclusion of a numbered book */
+function chWhere(list, c){ const i = list.findIndex(x => x.id === c.id), own = ownNumbers(list), m = NUM_RE.exec(c.title || "");
+  return m ? `Capitolul ${m[1]}` : own ? "" : `Capitolul ${i + 1} din ${list.length}`; }
 function posOf(cid){ return (ST.pos || {})[cid] || null; }
 function chapterDone(c){ const p = posOf(c.id); return !!(p && (p.done || (c.dur && p.t >= c.dur - 3))); }
 const playable = id => chaptersOf(id).filter(c => !c.pending);
@@ -1009,17 +1017,17 @@ function setupMediaSession(){
 }
 function updateNowPlaying(){
   const b = BOOKS[PL.book]; if(!b || !PL.ch) return;
-  const idx = PL.list.findIndex(c => c.id === PL.ch.id) + 1;
+  const where = chWhere(PL.list, PL.ch);
   $("#mini").classList.remove("hidden");
   $("#miniCover").outerHTML = coverHTML(PL.book).replace('class="cover ', 'id="miniCover" class="cover ');
   $("#miniTitle").textContent = PL.ch.title; $("#miniSub").textContent = b.title;
   $("#pCover").outerHTML = coverHTML(PL.book, "pcover").replace('class="cover ', 'id="pCover" class="cover ');
   $("#pBlur").style.background = `hsl(${b.hue ?? hueOf(b.title)} 50% 30%)`;
   $("#pTitle").textContent = PL.ch.title; $("#pSub").textContent = b.title;
-  $("#pLabel").textContent = isDaily(PL.book) ? "Textul zilei" : `Capitolul ${idx} din ${PL.list.length}`;
+  $("#pLabel").textContent = isDaily(PL.book) ? "Textul zilei" : where;
   $("#favV").innerHTML = icon("heart", !!(ST.fav||{})[PL.book]); $("#tFav").classList.toggle("on", !!(ST.fav||{})[PL.book]);
   if("mediaSession" in navigator){
-    try{ navigator.mediaSession.metadata = new MediaMetadata({title: PL.ch.title, artist: isDaily(PL.book) ? "Textul zilei" : b.title, album: isDaily(PL.book) ? "Sona" : `Sona · capitolul ${idx} din ${PL.list.length}`,
+    try{ navigator.mediaSession.metadata = new MediaMetadata({title: PL.ch.title, artist: isDaily(PL.book) ? "Textul zilei" : b.title, album: isDaily(PL.book) || !where ? "Sona" : `Sona · ${where.toLowerCase()}`,
       artwork: [{src: coverArt(PL.book), sizes: BOOKS[PL.book].cover ? "300x429" : "512x512", type: BOOKS[PL.book].cover ? "image/jpeg" : "image/png"}]}); }catch(e){}
   }
   renderPlayState(); renderProgress();
@@ -1044,7 +1052,8 @@ function renderProgress(){
   if(PL.ch && !isDaily(PL.book) && Math.floor(t) % 5 === 0){
     const i = PL.list.findIndex(c => c.id === PL.ch.id);
     const left = Math.max(0, d - t) + PL.list.slice(i + 1).reduce((s, c) => s + (c.dur || 0), 0);
-    $("#pLabel").textContent = `Capitolul ${i + 1} din ${PL.list.length} · ${fmtDur(left)} rămase din carte`;
+    const where = chWhere(PL.list, PL.ch);
+    $("#pLabel").textContent = `${where ? where + " · " : ""}${fmtDur(left)} rămase din carte`;
   }
   if(Math.floor(t) % 5 === 0) mediaPos();
 }
@@ -1128,8 +1137,9 @@ $("#tSleep").onclick = () => sheet(`<h3>Oprește redarea după</h3>` + [["off","
     renderSleep(); closeSheet(); toast(v === "off" ? "Somn dezactivat" : v === "end" ? "Se oprește la sfârșitul capitolului" : `Se oprește în ${v} min`); }));
 function chapterSheet(){
   if(!PL.book) return;
-  sheet(`<h3>${esc(BOOKS[PL.book].title)}</h3>` + PL.list.map((c, i) => `<button class="opt ${c.id === PL.ch.id ? "on" : ""}" data-c="${esc(c.id)}">
-      <span style="text-align:left">${i+1}. ${esc(c.title)}</span><small style="color:var(--muted);flex:none;margin-left:10px">${chapterDone(c) ? "✓" : fmtDur(c.dur)}</small></button>`).join(""),
+  const own = ownNumbers(PL.list);
+  sheet(`<h3>${esc(BOOKS[PL.book].title)}</h3>` + PL.list.map((c, i) => { const k = chNum(c, i, own); return `<button class="opt ${c.id === PL.ch.id ? "on" : ""}" data-c="${esc(c.id)}">
+      <span style="text-align:left">${k.n ? k.n + ". " : ""}${esc(k.t)}</span><small style="color:var(--muted);flex:none;margin-left:10px">${chapterDone(c) ? "✓" : fmtDur(c.dur)}</small></button>`; }).join(""),
     el => el.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { closeSheet(); playChapter(PL.book, b.dataset.c); }));
 }
 
@@ -1186,9 +1196,10 @@ function bookmarksOf(bookId){
 }
 function bookmarkRows(bookId){
   const chs = chaptersOf(bookId);
-  return bookmarksOf(bookId).map(m => { const c = BOOKS[bookId].chapters[m.ch], n = chs.findIndex(x => x.id === m.ch) + 1;
+  const own = ownNumbers(chs);
+  return bookmarksOf(bookId).map(m => { const c = BOOKS[bookId].chapters[m.ch], k = chNum(c, chs.findIndex(x => x.id === m.ch), own);
     return `<div class="bmrow" data-k="${esc(m.k)}"><span class="ic">${icon("bookmark", true)}</span>
-      <button class="x" data-go="${esc(m.k)}" style="text-align:left"><b>${isDaily(bookId) ? esc(c.title) : `Cap. ${n} · ${esc(c.title)}`}${m.t != null && !c.pending ? " · " + fmtClock(m.t) : ""}</b>
+      <button class="x" data-go="${esc(m.k)}" style="text-align:left"><b>${isDaily(bookId) || !k.n ? esc(c.title) : `Cap. ${k.n} · ${esc(k.t)}`}${m.t != null && !c.pending ? " · " + fmtClock(m.t) : ""}</b>
       ${m.quote ? `<span>„${esc(m.quote)}”</span>` : ""}${m.note ? `<em>${esc(m.note)}</em>` : ""}</button>
       <button class="del" data-del="${esc(m.k)}" aria-label="Șterge semnul">${icon("trash")}</button></div>`; }).join("");
 }
@@ -1225,13 +1236,14 @@ function bookmarkSheet(){
   sheet(""); draw();
 }
 
-function chapterRow(c, i){
-  if(c.pending) return `<button class="chrow" data-c="${esc(c.id)}"><span class="n">${i+1}</span>
-    <span class="x"><b>${esc(c.title)}</b><small>${c.textOnly ? "De citit" : "Doar text acum · audio în curând"}</small></span><span class="pill">${icon("text")}</span></button>`;
+function chapterRow(c, i, own){
+  const k = chNum(c, i, own);
+  if(c.pending) return `<button class="chrow" data-c="${esc(c.id)}"><span class="n">${k.n}</span>
+    <span class="x"><b>${esc(k.t)}</b><small>${c.textOnly ? "De citit" : "Doar text acum · audio în curând"}</small></span><span class="pill">${icon("text")}</span></button>`;
   const ps = posOf(c.id), done = chapterDone(c), cur = PL.ch && PL.ch.id === c.id;
   const part = !done && ps && ps.t > 5 ? ps.t / (c.dur || 1) : 0;
-  return `<button class="chrow ${cur ? "cur" : ""}" data-c="${esc(c.id)}"><span class="n">${cur && !audio.paused ? icon("wave") : i+1}</span>
-    <span class="x"><b>${esc(c.title)}</b><small>${done ? "Ascultat" : part ? `rămas ${fmtDur((c.dur||0) - ps.t)}` : fmtDur(c.dur)}</small>${part ? `<div class="bar"><i style="width:${part*100}%"></i></div>` : ""}</span>
+  return `<button class="chrow ${cur ? "cur" : ""}" data-c="${esc(c.id)}"><span class="n">${cur && !audio.paused ? icon("wave") : k.n}</span>
+    <span class="x"><b>${esc(k.t)}</b><small>${done ? "Ascultat" : part ? `rămas ${fmtDur((c.dur||0) - ps.t)}` : fmtDur(c.dur)}</small>${part ? `<div class="bar"><i style="width:${part*100}%"></i></div>` : ""}</span>
     ${done ? `<span class="done">${icon("check")}</span>` : ""}${isDownloaded(c.id) ? `<span class="dl" title="Descărcat">${icon("dl")}</span>` : ""}</button>`;
 }
 const collectionOf = id => (BOOKS[id] && BOOKS[id].collection) || (isDaily(id) ? "JW" : "General");
@@ -1300,7 +1312,7 @@ function viewHome(){
         <div class="k">${esc(c.k)}</div><div class="tt">${esc(c.tt)}</div><div class="ts">${esc(c.ts)}</div></div>`; }).join("")}</div>`
       : `<div class="empty" style="margin-top:16px">Biblioteca e goală. Cărțile apar aici după ce le publici din Studio.</div>`}
     ${next.length ? `<h2 class="sec">Urmează <a href="#/book/${encodeURIComponent(hero)}">Toate</a></h2>
-      <div class="chs">${next.map(([c, i]) => chapterRow(c, i)).join("")}</div>` : ""}
+      <div class="chs">${next.map(([c, i]) => chapterRow(c, i, ownNumbers(chaptersOf(hero)))).join("")}</div>` : ""}
     ${rest.length ? `<h2 class="sec">Biblioteca ta <a href="#/library">Toate</a></h2><div class="shelf">${rest.slice(0, 10).map(tile).join("")}</div>` : ""}
   </div>`;
   root.querySelectorAll(".nowc .play").forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation();
@@ -1429,7 +1441,7 @@ function viewBook(id){
       <div class="bar"><i style="width:${Math.round(voiceLeft(id).ready / voiceLeft(id).total * 100)}%"></i></div></span>
       ${addOfBook(id) ? `<button class="chip" id="bStatus">Detalii</button>` : ""}</div>` : ""}
     <h2 class="sec">Capitole</h2>
-    <div class="chs">${chs.map((c, i) => chapterRow(c, i)).join("")}</div>
+    <div class="chs">${chs.map((c, i) => chapterRow(c, i, ownNumbers(chs))).join("")}</div>
     ${bookmarksOf(id).length ? `<h2 class="sec">Semne de carte</h2><div class="set" id="bmList">${bookmarkRows(id)}</div>` : ""}
     ${highlightsOf(id).length ? `<h2 class="sec">Sublinieri</h2><div class="set" id="hlList">${highlightRows(id)}</div>` : ""}</div>`;
   $("#bPlay").onclick = () => {
@@ -1599,7 +1611,7 @@ async function viewReader(bookId, cid){
   PL.spans = []; $("#selbar").classList.remove("on");
   const firstTime = !Object.keys(ST.hl || {}).length;
   root.innerHTML = `<div class="view">${appbar(`<span class="rtools"><button class="back" id="rdBack" aria-label="Înapoi">${icon("left")}</button><button class="back aa" id="rdSize" aria-label="Mărimea textului">Aa</button></span>`)}
-    <div class="rhead"><div class="k">${esc(b.title)}${isDaily(bookId) ? "" : ` · capitolul ${i + 1} din ${chs.length}`}</div>
+    <div class="rhead"><div class="k">${esc(b.title)}${isDaily(bookId) || !chWhere(chs, ch) ? "" : ` · ${chWhere(chs, ch).toLowerCase()}`}</div>
       <h1>${esc(ch.title)}</h1><div id="rdAct"></div>
       ${firstTime ? `<p class="hint">Atinge o propoziție ca s-o subliniezi sau să pui un semn de carte.</p>` : ""}</div>
     <article class="rtext" id="rdText" style="font-size:${prefs().textSize}px"><p style="color:var(--muted)">Se încarcă textul…</p></article>
