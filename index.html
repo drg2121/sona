@@ -194,25 +194,18 @@ nav.tabs a.on{color:var(--accent)}
 .offpill svg{width:14px;height:14px}
 .streak{display:inline-flex;align-items:center;gap:8px;margin:6px 0 0;padding:8px 14px;border-radius:99px;background:var(--card);font-size:14px;font-weight:650;box-shadow:0 2px 10px rgba(0,0,0,.05)}
 .streak svg{width:18px;height:18px;color:#f07a1a}
-.today{display:flex;align-items:center;gap:14px;width:100%;max-width:560px;margin:6px 0 0;padding:12px 16px 12px 12px;
-  background:var(--card);border-radius:18px;text-align:left;color:inherit}
-.today .gring{position:relative;width:44px;height:44px;flex:none;display:grid;place-items:center;color:var(--accent)}
-.today .gring svg{position:absolute;inset:0;width:44px;height:44px;transform:rotate(-90deg)}
-.today .gring circle{fill:none;stroke-width:4}
-.today .gring .tr{stroke:color-mix(in srgb,var(--accent) 24%,transparent)}
-.today .gring .pr{stroke:var(--accent);stroke-linecap:round;transition:stroke-dasharray .4s}
-.today .gring.hit .pr{stroke:var(--ok)}
-.today .gring.hit{color:var(--ok)}
-.today .gring > svg.i{position:static;width:18px;height:18px;transform:none}
-.today .gring.hit{background:color-mix(in srgb,var(--ok) 14%,transparent);border-radius:50%}
-.today .gring.add{border-radius:50%;background:color-mix(in srgb,var(--accent) 16%,transparent)}
-.today .gring.add svg.i{width:22px;height:22px}
-.today .gx{flex:1;min-width:0}
-.today b{display:block;font-size:15px;font-weight:650;line-height:1.25}
-.today small{display:block;font-size:13px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.today .gs{display:flex;align-items:center;gap:8px;padding-left:14px;border-left:1px solid var(--line);flex:none}
-.today .gs svg{width:20px;height:20px;color:#f07a1a}
-.today .gs small{margin-top:0}
+.gline{display:block;width:100%;max-width:560px;margin:10px 0 2px;padding:2px 0;text-align:left;color:inherit}
+.gline .r{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px}
+.gline .r b{font-weight:650}
+.gline .r .m{color:var(--muted)}
+.gline .r .s{font-size:13px;color:var(--muted);white-space:nowrap}
+.gline.hit .r .s{color:var(--ok);font-weight:650}
+.gline .gbar{display:block;height:6px;border-radius:9px;background:color-mix(in srgb,var(--accent) 22%,transparent);margin-top:8px;overflow:hidden}
+.gline .gbar i{display:block;height:100%;border-radius:9px;background:var(--accent);transition:width .4s}
+.gline.hit .gbar i{background:var(--ok)}
+.gline.none .r{color:var(--accent);font-weight:650;font-size:14px}
+.gline.none .r span{display:flex;align-items:center;gap:6px}
+.gline.none svg{width:18px;height:18px}
 .gvals{display:flex;flex-wrap:wrap;gap:8px}
 .dlrow{display:flex;align-items:center;gap:10px;margin:10px 0 0;font-size:14px;color:var(--muted)}
 .dlrow .btn{height:42px;font-size:14px}
@@ -1428,17 +1421,14 @@ function checkGoal(){
   toast(`Ai atins obiectivul de azi: ${p.n} ${p.unit}. Bravo!`);
   const g = $("#goalCard"); if(g) setTimeout(render, 0);
 }
-function goalCard(streak){
-  const p = goalProgress(), R = 19, L = 2 * Math.PI * R;
-  const pct = p ? Math.min(1, p.done / p.n) : 0;
-  const ring = !p ? `<span class="gring add">${icon("plus")}</span>`
-    : `<span class="gring ${p.hit ? "hit" : ""}"><svg viewBox="0 0 44 44" aria-hidden="true"><circle class="tr" cx="22" cy="22" r="${R}"/>
-        ${pct > 0 ? `<circle class="pr" cx="22" cy="22" r="${R}" stroke-dasharray="${(L * pct).toFixed(1)} ${L.toFixed(1)}"/>` : ""}</svg>${p.hit ? icon("check") : icon(ST.goal.kind === "ch" ? "lib" : "wave")}</span>`;
-  const main = !p ? `<b>Pune-ți un obiectiv</b><small>Minute sau capitole pe zi</small>`
-    : p.hit ? `<b>Obiectiv atins azi</b><small>${p.done} din ${p.n} ${p.unit}</small>`
-    : `<b>${p.done} din ${p.n} ${p.unit}</b><small>${ST.goal.remind ? `Azi · amintire la ${ST.goal.remind}` : "Obiectivul de azi"}</small>`;
-  const st = streak >= 2 ? `<span class="gs">${icon("flame", true)}<span><b>${streak}</b><small>zile la rând</small></span></span>` : "";
-  return `<button class="today" id="goalCard">${ring}<span class="gx">${main}</span>${st}</button>`;
+/* Acasă: one line „Azi 12 din 30 min” and a thin bar (the days in a row stay in Profil) */
+function goalCard(){
+  const p = goalProgress();
+  if(!p) return `<button class="gline none" id="goalCard"><span class="r"><span>${icon("plus")}Pune-ți un obiectiv zilnic</span></span></button>`;
+  const pct = Math.min(1, p.done / p.n);
+  return `<button class="gline ${p.hit ? "hit" : ""}" id="goalCard"><span class="r"><span><b>Azi</b> <span class="m">${p.done} din ${p.n} ${p.unit}</span></span>
+    <span class="s">${p.hit ? "atins" : ST.goal.remind ? `amintire la ${ST.goal.remind}` : ""}</span></span>
+    <span class="gbar"><i style="width:${Math.max(pct > 0 ? 2 : 0, Math.round(pct * 100))}%"></i></span></button>`;
 }
 function goalSheet(){
   const g = Object.assign({kind: "min", n: 20, sound: true, remind: null}, ST.goal || {});
@@ -1509,9 +1499,8 @@ function viewHome(){
   const rest = ids.filter(id => !shownIds.has(id));
   let next = [];
   if(hero){ const chs = chaptersOf(hero), r = resumePoint(hero), i = Math.max(0, chs.findIndex(c => c.id === r.ch.id)); next = chs.slice(i, i + 4).map(c => [c, chs.indexOf(c)]); }
-  const streak = streakDays();
   root.innerHTML = `<div class="view">${appbar()}
-    ${goalCard(streak)}
+    ${goalCard()}
     ${cards.length ? `<h2 class="sec" style="margin-top:12px">Acum</h2>
     <div class="now">${cards.map((c, i) => { const playing = PL.ch && PL.ch.id === c.ch.id && !audio.paused;
       return `<div class="nowc"><a class="cv" href="#/book/${encodeURIComponent(c.book)}">${coverHTML(c.book)}
