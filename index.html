@@ -194,18 +194,24 @@ nav.tabs a.on{color:var(--accent)}
 .offpill svg{width:14px;height:14px}
 .streak{display:inline-flex;align-items:center;gap:8px;margin:6px 0 0;padding:8px 14px;border-radius:99px;background:var(--card);font-size:14px;font-weight:650;box-shadow:0 2px 10px rgba(0,0,0,.05)}
 .streak svg{width:18px;height:18px;color:#f07a1a}
-.goalrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 0}
-.goalrow .streak{margin:0}
-.goal{display:flex;align-items:center;gap:12px;padding:8px 16px 8px 8px;border-radius:99px;background:var(--card);text-align:left;box-shadow:0 2px 10px rgba(0,0,0,.05)}
-.goal b{display:block;font-size:14px;font-weight:650}
-.goal small{display:block;font-size:12px;color:var(--muted)}
-.goal.none{padding:10px 18px 10px 14px}
-.goal.none svg{width:20px;height:20px;color:var(--accent)}
-.goal .ring{--p:0;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;
-  background:conic-gradient(var(--accent) calc(var(--p) * 1%),var(--bg2) 0)}
-.goal .ring i{font-style:normal;font-size:13px;font-weight:750;width:30px;height:30px;border-radius:50%;background:var(--card);display:grid;place-items:center}
-.goal.hit .ring{background:var(--ok);color:#fff}
-.goal.hit .ring svg{width:20px;height:20px}
+.today{display:flex;align-items:center;gap:14px;width:100%;max-width:560px;margin:6px 0 0;padding:12px 16px 12px 12px;
+  background:var(--card);border-radius:18px;text-align:left;color:inherit}
+.today .gring{position:relative;width:44px;height:44px;flex:none;display:grid;place-items:center;color:var(--accent)}
+.today .gring svg{position:absolute;inset:0;width:44px;height:44px;transform:rotate(-90deg)}
+.today .gring circle{fill:none;stroke-width:5}
+.today .gring .tr{stroke:color-mix(in srgb,var(--ink) 12%,transparent)}
+.today .gring .pr{stroke:var(--accent);stroke-linecap:round;transition:stroke-dasharray .4s}
+.today .gring.hit .pr{stroke:var(--ok)}
+.today .gring.hit{color:var(--ok)}
+.today .gring > svg.i{position:static;width:20px;height:20px;transform:none}
+.today .gring.add{border-radius:50%;background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.today .gring.add svg.i{width:22px;height:22px}
+.today .gx{flex:1;min-width:0}
+.today b{display:block;font-size:15px;font-weight:650;line-height:1.25}
+.today small{display:block;font-size:13px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.today .gs{display:flex;align-items:center;gap:8px;padding-left:14px;border-left:1px solid var(--line);flex:none}
+.today .gs svg{width:20px;height:20px;color:#f07a1a}
+.today .gs small{margin-top:0}
 .gvals{display:flex;flex-wrap:wrap;gap:8px}
 .dlrow{display:flex;align-items:center;gap:10px;margin:10px 0 0;font-size:14px;color:var(--muted)}
 .dlrow .btn{height:42px;font-size:14px}
@@ -1411,12 +1417,17 @@ function checkGoal(){
   toast(`Ai atins obiectivul de azi: ${p.n} ${p.unit}. Bravo!`);
   const g = $("#goalCard"); if(g) render();
 }
-function goalCard(){
-  const p = goalProgress();
-  if(!p) return `<button class="goal none" id="goalCard">${icon("flame")}<span><b>Pune-ți un obiectiv</b><small>Câte minute sau capitole pe zi</small></span></button>`;
-  const pct = Math.min(1, p.done / p.n);
-  return `<button class="goal ${p.hit ? "hit" : ""}" id="goalCard"><span class="ring" style="--p:${Math.round(pct * 100)}">${p.hit ? icon("check") : `<i>${p.done}</i>`}</span>
-    <span><b>${p.hit ? "Obiectivul de azi e atins" : `${p.done} din ${p.n} ${p.unit} azi`}</b><small>${ST.goal.remind ? `Amintire la ${ST.goal.remind}` : "Obiectivul tău zilnic"}</small></span></button>`;
+function goalCard(streak){
+  const p = goalProgress(), R = 19, L = 2 * Math.PI * R;
+  const pct = p ? Math.min(1, p.done / p.n) : 0;
+  const ring = !p ? `<span class="gring add">${icon("plus")}</span>`
+    : `<span class="gring ${p.hit ? "hit" : ""}"><svg viewBox="0 0 44 44" aria-hidden="true"><circle class="tr" cx="22" cy="22" r="${R}"/>
+        ${pct > 0 ? `<circle class="pr" cx="22" cy="22" r="${R}" stroke-dasharray="${(L * pct).toFixed(1)} ${L.toFixed(1)}"/>` : ""}</svg>${p.hit ? icon("check") : ""}</span>`;
+  const main = !p ? `<b>Pune-ți un obiectiv</b><small>Minute sau capitole pe zi</small>`
+    : p.hit ? `<b>Obiectiv atins azi</b><small>${p.done} din ${p.n} ${p.unit}</small>`
+    : `<b>${p.done} din ${p.n} ${p.unit}</b><small>${ST.goal.remind ? `Azi · amintire la ${ST.goal.remind}` : "Obiectivul de azi"}</small>`;
+  const st = streak >= 2 ? `<span class="gs">${icon("flame", true)}<span><b>${streak}</b><small>zile la rând</small></span></span>` : "";
+  return `<button class="today" id="goalCard">${ring}<span class="gx">${main}</span>${st}</button>`;
 }
 function goalSheet(){
   const g = Object.assign({kind: "min", n: 20, sound: true, remind: null}, ST.goal || {});
@@ -1489,7 +1500,7 @@ function viewHome(){
   if(hero){ const chs = chaptersOf(hero), r = resumePoint(hero), i = Math.max(0, chs.findIndex(c => c.id === r.ch.id)); next = chs.slice(i, i + 4).map(c => [c, chs.indexOf(c)]); }
   const streak = streakDays();
   root.innerHTML = `<div class="view">${appbar()}
-    <div class="goalrow">${goalCard()}${streak >= 2 ? `<div class="streak">${icon("flame", true)} ${streak} zile la rând</div>` : ""}</div>
+    ${goalCard(streak)}
     ${cards.length ? `<h2 class="sec" style="margin-top:12px">Acum</h2>
     <div class="now">${cards.map((c, i) => { const playing = PL.ch && PL.ch.id === c.ch.id && !audio.paused;
       return `<div class="nowc"><a class="cv" href="#/book/${encodeURIComponent(c.book)}">${coverHTML(c.book)}
