@@ -194,6 +194,19 @@ nav.tabs a.on{color:var(--accent)}
 .offpill svg{width:14px;height:14px}
 .streak{display:inline-flex;align-items:center;gap:8px;margin:6px 0 0;padding:8px 14px;border-radius:99px;background:var(--card);font-size:14px;font-weight:650;box-shadow:0 2px 10px rgba(0,0,0,.05)}
 .streak svg{width:18px;height:18px;color:#f07a1a}
+.goalrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 0}
+.goalrow .streak{margin:0}
+.goal{display:flex;align-items:center;gap:12px;padding:8px 16px 8px 8px;border-radius:99px;background:var(--card);text-align:left;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.goal b{display:block;font-size:14px;font-weight:650}
+.goal small{display:block;font-size:12px;color:var(--muted)}
+.goal.none{padding:10px 18px 10px 14px}
+.goal.none svg{width:20px;height:20px;color:var(--accent)}
+.goal .ring{--p:0;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;
+  background:conic-gradient(var(--accent) calc(var(--p) * 1%),var(--bg2) 0)}
+.goal .ring i{font-style:normal;font-size:13px;font-weight:750;width:30px;height:30px;border-radius:50%;background:var(--card);display:grid;place-items:center}
+.goal.hit .ring{background:var(--ok);color:#fff}
+.goal.hit .ring svg{width:20px;height:20px}
+.gvals{display:flex;flex-wrap:wrap;gap:8px}
 .dlrow{display:flex;align-items:center;gap:10px;margin:10px 0 0;font-size:14px;color:var(--muted)}
 .dlrow .btn{height:42px;font-size:14px}
 .chrow .dl{color:var(--ok);flex:none}
@@ -539,6 +552,87 @@ h4.sub{font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(
 .field.hide{display:none}
 .tg .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;color:#fff;font-weight:700;font-size:14px}
 .tg.dim{opacity:.45;pointer-events:none}
+
+/* ---------- tablet (>=760) and computer (>=1100): menu on the left, the page uses the width ---------- */
+nav.tabs .nbrand{display:none}
+.rbar{position:fixed;left:50%;bottom:calc(var(--mini-h) + var(--safe-b) + 18px);transform:translateX(-50%);z-index:21;display:flex;gap:4px;padding:5px;
+  background:var(--card2);border:1px solid var(--line);border-radius:99px;box-shadow:var(--shadow);transition:opacity .25s,transform .25s}
+body.reading:has(.mini.hidden) .rbar{bottom:calc(var(--safe-b) + 18px)}
+.rbar button{white-space:nowrap;height:40px;min-width:44px;padding:0 12px;border-radius:99px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:650;color:var(--ink)}
+.rbar button svg{width:20px;height:20px}
+.rbar .aa{font:700 16px var(--serif)}
+body.immersive .rbar,body.focus .rbar{opacity:0;transform:translate(-50%,16px);pointer-events:none}
+body.immersive .mini,body.focus .mini{transform:translateY(calc(100% + 30px));opacity:0;pointer-events:none}
+.mini{transition:transform .3s,opacity .3s}
+body.focus .appbar,body.focus nav.tabs,body.focus .split > .lcol,body.focus .rnav,body.focus .rhead .hint{display:none!important}
+body.focus .view{max-width:760px}
+body.focus .split{display:block}
+body.focus .rhead{margin-top:calc(var(--safe-t) + 34px)}
+.fexit{position:fixed;top:calc(var(--safe-t) + 12px);right:14px;z-index:45;display:none;align-items:center;gap:6px;height:38px;padding:0 14px;border-radius:99px;
+  background:var(--card2);border:1px solid var(--line);color:var(--ink);font-size:13px;font-weight:650;opacity:0;transition:opacity .3s}
+body.focus .fexit{display:flex}
+body.focus .fexit.show{opacity:1}
+body.focus.chrome .rbar{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.split{display:block}
+@media (min-width:760px){
+  :root{--rail:84px}
+  nav.tabs{top:0;right:auto;width:var(--rail);border-top:0;border-right:1px solid var(--line);padding:calc(var(--safe-t) + 16px) 0 16px;align-items:flex-start;justify-content:flex-start}
+  nav.tabs .in{flex-direction:column;gap:6px;max-width:none}
+  nav.tabs a{flex:none;height:66px;margin:0 8px;border-radius:16px;font-size:11px}
+  nav.tabs a.on{background:var(--card)}
+  #root{margin-left:var(--rail)}
+  .view{max-width:960px;padding:0 32px calc(var(--mini-h) + var(--safe-b) + 44px)}
+  .mini{left:calc(var(--rail) + 20px);right:20px;bottom:calc(var(--safe-b) + 14px);max-width:none}
+  body.reading .mini{bottom:calc(var(--safe-b) + 14px)}
+  body.reading nav.tabs{display:flex}
+  body.focus #root{margin-left:0}
+  .toast{left:calc(50% + var(--rail) / 2);bottom:calc(var(--mini-h) + var(--safe-b) + 30px)}
+  .selbar{left:calc(50% + var(--rail) / 2)}
+  .rbar{left:calc(50% + var(--rail) / 2)}
+  body.focus .rbar,body.focus .selbar{left:50%}
+  .shelf .tile{width:136px}
+  .now{margin:2px 0 4px;padding:6px 0 12px}
+  .shelf,.chips{margin-left:0;margin-right:0;padding-left:0;padding-right:0}
+  .onb .slides{width:100%;max-width:640px;margin:0 auto}
+  .onb > .btn{max-width:420px;margin:0 auto}
+}
+@media (min-width:1000px){
+  :root{--lcol:350px}
+  .split{display:block;padding-left:var(--lcol);min-height:100vh}
+  body.focus .split{padding-left:0}
+  .split > .lcol{position:fixed;top:0;bottom:0;left:var(--rail);width:var(--lcol);z-index:5;background:var(--bg);overflow:auto;border-right:1px solid var(--line);padding:calc(var(--safe-t) + 16px) 18px calc(var(--mini-h) + var(--safe-b) + 40px);scrollbar-width:thin}
+  .split > .rcol{position:relative;min-width:0}
+  .split > .rcol .view{max-width:860px}
+  .split > .rcol .appbar .back{visibility:hidden}
+  .lcol h1.big{font-size:26px;margin:4px 0 14px}
+  .lcol .chips{flex-wrap:wrap;overflow:visible}
+  .blist h2.sec{font-size:13px;text-transform:none;color:var(--muted);margin:18px 4px 6px}
+  .brow{display:flex;gap:12px;align-items:center;padding:8px;border-radius:14px;color:inherit;text-decoration:none;width:100%;text-align:left}
+  .brow:hover{background:var(--card)}
+  .brow.on{background:var(--card2)}
+  .brow .cover{width:44px;font-size:6px;border-radius:6px;flex:none}
+  .brow .x{flex:1;min-width:0}
+  .brow b{display:block;font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brow small{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brow .bar{height:3px;margin-top:6px}
+  .rside .cover{width:150px;margin:6px 0 14px;font-size:14px}
+  .rside .bk{font:700 20px/1.2 var(--serif);margin:0 0 2px;color:var(--ink);text-decoration:none;display:block}
+  .rside .by{color:var(--muted);font-size:14px;margin-bottom:14px}
+  .rside .chs{margin-top:8px}
+  .rside .chrow.on{background:var(--card2)}
+  .rside a.chrow{color:inherit;text-decoration:none}
+}
+@media (min-width:1100px){
+  :root{--rail:232px}
+  nav.tabs{padding:calc(var(--safe-t) + 18px) 0 18px}
+  nav.tabs .in{gap:4px}
+  nav.tabs .nbrand{display:flex;align-items:center;gap:12px;font-weight:780;font-size:24px;letter-spacing:-.03em;color:var(--ink);text-decoration:none;margin:0 18px 22px;height:auto}
+  nav.tabs .nbrand img{width:38px;height:38px;border-radius:11px}
+  nav.tabs a{flex-direction:row;justify-content:flex-start;gap:14px;height:48px;padding:0 16px;margin:0 12px;font-size:15px}
+  .appbar .brand{visibility:hidden}
+  .view{max-width:1100px}
+  :root{--rail:232px;--lcol:380px}
+}
 </style>
 </head>
 <body>
@@ -554,6 +648,7 @@ h4.sub{font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(
 </div>
 
 <nav class="tabs hidden" id="tabs"><div class="in">
+  <a class="nbrand" href="#/home"><img src="icon-192.png" alt="">Sona</a>
   <a href="#/home" data-tab="home"></a><a href="#/library" data-tab="library"></a>
   <a href="#/history" data-tab="history"></a><a href="#/profile" data-tab="profile"></a>
 </div></nav>
@@ -592,6 +687,8 @@ h4.sub{font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(
 <div class="sheetbg" id="sheetBg"></div>
 <div class="sheet" id="sheet"><div class="grab"></div><div id="sheetBody"></div></div>
 <div class="toast" id="toast"></div>
+<div class="rbar hidden" id="rbar" role="toolbar" aria-label="Citire"></div>
+<button class="fexit" id="fexit" aria-label="Ieși din ecranul complet"></button>
 <div class="selbar" id="selbar" role="toolbar" aria-label="Subliniere"></div>
 <div id="ptr" aria-hidden="true"></div>
 <audio id="audio" preload="metadata" playsinline></audio>
@@ -640,6 +737,8 @@ const P = {
   search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
   wave:'<path d="M4 10.5v3M8 8v8M12 4.5v15M16 7.5v9M20 10.5v3"/>',
 };
+P.full = '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>';
+P.unfull = '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>';
 const icon = (n, fill) => `<svg class="i${fill?" fill":""}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
 
 /* ---------- formatting ---------- */
@@ -675,7 +774,7 @@ function LocalBackend(){
     async state(){ return store.get(key(), {}); },
     async write(path, value){ const st = store.get(key(), {}); setPath(st, path, value); store.set(key(), st); },
     async addHistory(entry){ const id = "h" + Date.now().toString(36); await this.write("history/" + id, entry); return id; },
-    async addListened(sec){ const st = store.get(key(), {}); st.stats = st.stats || {}; st.stats.sec = (st.stats.sec||0) + sec; store.set(key(), st); },
+    async addListened(sec, title){ const st = store.get(key(), {}); st.stats = st.stats || {}; st.stats.sec = (st.stats.sec||0) + sec; const days = st.stats.days = st.stats.days || {}; days[dayKey()] = (days[dayKey()]||0) + sec; if(title) st.stats.last = {book: title, at: Date.now()}; store.set(key(), st); },
   };
 }
 function setPath(obj, path, value){
@@ -741,7 +840,8 @@ async function FirebaseBackend(cfg){
     async state(){ return (await val(`ab/users/${me().uid}`)) || {}; },
     async write(path, value){ await D.set(uref(path), value); },
     async addHistory(entry){ const r = D.push(uref("history")); await D.set(r, entry); return r.key; },
-    async addListened(sec){ await D.update(uref("stats"), {sec: D.increment(sec)}); },
+    /* sec = total; days/AAAA-LL-ZZ = secunde ascultate în ziua aceea (le citește FamLink, cu același cont); last = ultima carte */
+    async addListened(sec, title){ const up = {sec: D.increment(sec), [`days/${dayKey()}`]: D.increment(sec)}; if(title) up.last = {book: title, at: Date.now()}; await D.update(uref("stats"), up); },
     /* access: new accounts ask, the admin approves from Profil */
     async isAdmin(){ return !!(await val(`ab/admins/${me().uid}`)); },
     /* the very first account becomes the administrator */
@@ -970,8 +1070,13 @@ function persist(force){
   save(`pos/${PL.ch.id}`, {t: Math.round(t*10)/10, d: Math.round(d), at: now, book: PL.book, done: d > 0 && t >= d - 3});
   save("last", {book: PL.book, ch: PL.ch.id, at: now});
   if(PL.histId) B.write(`history/${PL.histId}/to`, Math.round(t)).then(() => B.write(`history/${PL.histId}/at`, now)).catch(()=>{});
-  if(PL.unsent >= 5){ const s = Math.round(PL.unsent); PL.unsent = 0; ST.stats = ST.stats || {}; ST.stats.sec = (ST.stats.sec||0) + s; B.addListened(s).catch(()=>{}); }
+  if(PL.unsent >= 5){ const s = Math.round(PL.unsent); PL.unsent = 0; ST.stats = ST.stats || {}; ST.stats.sec = (ST.stats.sec||0) + s;
+    const days = ST.stats.days = ST.stats.days || {}; days[dayKey()] = (days[dayKey()] || 0) + s;
+    B.addListened(s, (BOOKS[PL.book]||{}).title || "").catch(()=>{}); }
+  checkGoal();
 }
+/* ziua de azi după ceasul telefonului (AAAA-LL-ZZ), ca minutele să cadă pe ziua în care chiar ai ascultat */
+function dayKey(d = new Date()){ return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
 
 audio.addEventListener("play", async () => {
   PL.lastTick = performance.now();
@@ -1282,6 +1387,87 @@ function streakDays(){
   while(days.has(d.toDateString())){ n++; d.setDate(d.getDate() - 1); }
   return n;
 }
+/* Obiectivul zilei: minute ascultate sau capitole terminate azi; un sunet când îl atingi; o notificare la ora aleasă
+   (o trimite funcția sonaGoalReminder din Firebase, doar dacă obiectivul nu e atins) */
+function goalProgress(){
+  const g = ST.goal; if(!g || !g.n) return null;
+  const today = dayKey();
+  const done = g.kind === "ch" ? Object.values(ST.pos || {}).filter(p => p && p.done && p.at && dayKey(new Date(p.at)) === today).length
+    : Math.floor((((ST.stats || {}).days || {})[today] || 0) / 60);
+  return {done: Math.min(done, 999), n: g.n, unit: g.kind === "ch" ? (g.n === 1 ? "capitol" : "capitole") : "min", hit: done >= g.n};
+}
+function chime(){
+  try{
+    const C = chime.ctx || (chime.ctx = new (window.AudioContext || window.webkitAudioContext)()); if(C.resume) C.resume();
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => { const o = C.createOscillator(), g = C.createGain(), t = C.currentTime + i * 0.14;
+      o.type = "sine"; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7); o.connect(g).connect(C.destination); o.start(t); o.stop(t + 0.75); });
+  }catch(e){}
+}
+function checkGoal(){
+  const p = goalProgress(); if(!p || !p.hit || ST.goal.hit === dayKey()) return;
+  save("goal/hit", dayKey());
+  if(ST.goal.sound !== false) chime();
+  toast(`Ai atins obiectivul de azi: ${p.n} ${p.unit}. Bravo!`);
+  const g = $("#goalCard"); if(g) render();
+}
+function goalCard(){
+  const p = goalProgress();
+  if(!p) return `<button class="goal none" id="goalCard">${icon("flame")}<span><b>Pune-ți un obiectiv</b><small>Câte minute sau capitole pe zi</small></span></button>`;
+  const pct = Math.min(1, p.done / p.n);
+  return `<button class="goal ${p.hit ? "hit" : ""}" id="goalCard"><span class="ring" style="--p:${Math.round(pct * 100)}">${p.hit ? icon("check") : `<i>${p.done}</i>`}</span>
+    <span><b>${p.hit ? "Obiectivul de azi e atins" : `${p.done} din ${p.n} ${p.unit} azi`}</b><small>${ST.goal.remind ? `Amintire la ${ST.goal.remind}` : "Obiectivul tău zilnic"}</small></span></button>`;
+}
+function goalSheet(){
+  const g = Object.assign({kind: "min", n: 20, sound: true, remind: null}, ST.goal || {});
+  let kind = g.kind, n = g.n, time = g.remind || "20:00";
+  const vals = {min: [10, 15, 20, 30, 45, 60], ch: [1, 2, 3, 5]};
+  const local = B.mode === "local";
+  const draw = () => {
+    if(!vals[kind].includes(n)) n = kind === "ch" ? 1 : 20;
+    $("#gVals").innerHTML = vals[kind].map(v => `<button class="chip ${v === n ? "on" : ""}" data-n="${v}">${v} ${kind === "ch" ? (v === 1 ? "capitol" : "capitole") : "min"}</button>`).join("");
+    $("#gVals").querySelectorAll("[data-n]").forEach(b => b.onclick = () => { n = +b.dataset.n; draw(); });
+    $("#gKind").querySelectorAll("[data-k]").forEach(b => b.classList.toggle("on", b.dataset.k === kind));
+    $("#gTimes").innerHTML = ["07:00", "08:00", "12:00", "18:00", "20:00", "21:00"].map(t => `<button class="chip ${t === time ? "on" : ""}" data-t="${t}">${t}</button>`).join("");
+    $("#gTimes").querySelectorAll("[data-t]").forEach(b => b.onclick = () => { time = b.dataset.t; draw(); });
+    $("#gTimes").classList.toggle("hidden", !$("#gRem") || !$("#gRem").checked);
+  };
+  sheet(`<h3>Obiectivul tău zilnic</h3>
+    <div class="seg2" id="gKind"><button data-k="min">Minute pe zi</button><button data-k="ch">Capitole pe zi</button></div>
+    <div class="gvals" id="gVals"></div>
+    <div class="set" style="margin-top:14px">
+      <label class="setrow"><span>Sunet când îl atingi</span><input type="checkbox" class="switch" id="gSound" ${g.sound !== false ? "checked" : ""}></label>
+      ${local ? "" : `<label class="setrow"><span>Amintește-mi dacă nu l-am atins</span><input type="checkbox" class="switch" id="gRem" ${g.remind ? "checked" : ""}></label>`}
+    </div>
+    <div class="gvals hidden" id="gTimes" style="margin-top:12px"></div>
+    <button class="btn primary" id="gSave" style="width:100%;margin-top:16px">Salvează</button>
+    ${ST.goal && ST.goal.n ? `<button class="linkbtn" id="gOff" style="display:block;margin:14px auto 4px">Renunț la obiectiv</button>` : ""}`, el => {
+    $("#gKind").querySelectorAll("[data-k]").forEach(b => b.onclick = () => { kind = b.dataset.k; draw(); });
+    const rem = $("#gRem"); if(rem) rem.onchange = draw;
+    $("#gSound").onchange = () => { if($("#gSound").checked) chime(); };
+    draw();
+    $("#gSave").onclick = async () => {
+      const want = !!(rem && rem.checked);
+      const goal = {kind, n, sound: $("#gSound").checked, remind: want ? time : null, tz: -new Date().getTimezoneOffset(), hit: (ST.goal || {}).hit || null};
+      if(want && !store.get("ab_push", null)){
+        const ios = /iphone|ipad|ipod/i.test(navigator.userAgent), standalone = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+        try{
+          if(ios && !standalone) throw new Error("ios");
+          await B.enablePush();
+        }catch(e){
+          goal.remind = null;
+          toast(e.message === "ios" ? "Pe iPhone, deschide Sona de pe ecranul principal ca să primești amintiri"
+            : e.message === "denied" ? "Ai refuzat notificările. Le poți permite din setările telefonului"
+            : "Telefonul sau browserul nu primește notificări");
+        }
+      }
+      await save("goal", goal); closeSheet(); render();
+      if(goal.remind) toast(`Gata. Îți amintesc la ${goal.remind} dacă nu ai atins obiectivul`);
+      checkGoal();
+    };
+    const off = $("#gOff"); if(off) off.onclick = async () => { await save("goal", null); closeSheet(); render(); };
+  });
+}
 function viewHome(){
   const ids = bookIds();
   const regular = ids.filter(id => !isDaily(id));
@@ -1303,7 +1489,7 @@ function viewHome(){
   if(hero){ const chs = chaptersOf(hero), r = resumePoint(hero), i = Math.max(0, chs.findIndex(c => c.id === r.ch.id)); next = chs.slice(i, i + 4).map(c => [c, chs.indexOf(c)]); }
   const streak = streakDays();
   root.innerHTML = `<div class="view">${appbar()}
-    ${streak >= 2 ? `<div class="streak">${icon("flame", true)} ${streak} zile la rând</div>` : ""}
+    <div class="goalrow">${goalCard()}${streak >= 2 ? `<div class="streak">${icon("flame", true)} ${streak} zile la rând</div>` : ""}</div>
     ${cards.length ? `<h2 class="sec" style="margin-top:12px">Acum</h2>
     <div class="now">${cards.map((c, i) => { const playing = PL.ch && PL.ch.id === c.ch.id && !audio.paused;
       return `<div class="nowc"><a class="cv" href="#/book/${encodeURIComponent(c.book)}">${coverHTML(c.book)}
@@ -1320,21 +1506,22 @@ function viewHome(){
     if(PL.ch && PL.ch.id === c.ch.id && audio.src){ togglePlay(); return; }
     playChapter(c.book, c.ch.id, {t: isDaily(c.book) ? (chapterDone(c.ch) ? 0 : null) : c.t}); });
   if(hero) root.querySelectorAll(".chs [data-c]").forEach(el => el.onclick = () => playChapter(hero, el.dataset.c, {open: true}));
+  const gc = $("#goalCard"); if(gc) gc.onclick = goalSheet;
 }
 
 let dailyMonth = null;
-function viewDaily(bookId){
+function viewDaily(bookId, host = root){
   const t = todayISO();
   if(!bookId){ const d = dailyToday(); bookId = d ? d.book : Object.keys(BOOKS).find(isDaily); }
   const all = dailyDays().filter(d => !bookId || d.book === bookId);
-  if(!all.length){ root.innerHTML = `<div class="view">${appbar()}<h1 class="big">Textul zilei</h1><div class="empty">Încă nu e publicat. Studio de pe Mac îl pregătește automat.</div></div>`; return; }
+  if(!all.length){ host.innerHTML = `<div class="view">${appbar()}<h1 class="big">Textul zilei</h1><div class="empty">Încă nu e publicat. Studio de pe Mac îl pregătește automat.</div></div>`; return; }
   const months = [...new Set(all.map(d => d.ch.date.slice(0, 7)))];
   if(!dailyMonth || !months.includes(dailyMonth)) dailyMonth = months.includes(t.slice(0, 7)) ? t.slice(0, 7) : months[0];
   const mName = ym => { const [y, m] = ym.split("-").map(Number); const s = new Date(y, m - 1, 1).toLocaleDateString("ro-RO", {month: "short"}).replace(".", "");
     return s.charAt(0).toUpperCase() + s.slice(1) + (y !== new Date().getFullYear() ? " " + y : ""); };
   const days = all.filter(d => d.ch.date.startsWith(dailyMonth));
   const b = BOOKS[bookId], fav = (ST.fav||{})[bookId], today = dailyToday();
-  root.innerHTML = `<div class="view">${appbar(`<button class="back" onclick="history.length > 1 ? history.back() : (location.hash='#/home')" aria-label="Înapoi">${icon("left")}</button>`)}
+  host.innerHTML = `<div class="view">${appbar(`<button class="back" onclick="history.length > 1 ? history.back() : (location.hash='#/home')" aria-label="Înapoi">${icon("left")}</button>`)}
     <div class="bookhero">${coverHTML(bookId)}<h1>${esc(b.title)}</h1><div class="by">Să examinăm Scripturile în fiecare zi</div>
       <div class="facts"><span>Română</span><span>${all.length} zile</span></div>${collectionPill(bookId)}</div>
     <div class="actions"><button class="btn primary" id="dPlayToday">${icon("play", true)} Ascultă textul de azi</button>
@@ -1349,16 +1536,64 @@ function viewDaily(bookId){
   $("#dFav").onclick = () => toggleFav(bookId);
   const cp = $("#colPill"); if(cp && !cp.disabled) cp.onclick = () => collectionSheet(bookId);
   $("#dPlayToday").onclick = () => { if(today) playChapter(today.book, today.ch.id, {open: true, t: chapterDone(today.ch) ? 0 : null}); };
-  root.querySelectorAll("[data-m]").forEach(x => x.onclick = () => { dailyMonth = x.dataset.m; viewDaily(bookId); });
-  root.querySelectorAll(".dayrow").forEach(el => el.onclick = () => playChapter(el.dataset.b, el.dataset.c, {open: true, t: chapterDone({id: el.dataset.c}) ? 0 : null}));
-  const td = root.querySelector(".dayrow.today"); if(td && !viewDaily.scrolled){ viewDaily.scrolled = true; td.scrollIntoView({block: "center"}); }
+  host.querySelectorAll("[data-m]").forEach(x => x.onclick = () => { dailyMonth = x.dataset.m; host === root ? viewDaily(bookId) : render(); });
+  host.querySelectorAll(".dayrow").forEach(el => el.onclick = () => playChapter(el.dataset.b, el.dataset.c, {open: true, t: chapterDone({id: el.dataset.c}) ? 0 : null}));
+  const td = host.querySelector(".dayrow.today"); if(td && !viewDaily.scrolled){ viewDaily.scrolled = true; td.scrollIntoView({block: "center"}); }
 }
 
 let libFilter = "all", libQuery = "";
+function libFilters(){
+  const f = [["all","Toate"], ...collections().map(c => ["c:" + c, c]), ["fav","Favorite"], ["prog","În curs"]];
+  if(!f.some(([k]) => k === libFilter)) libFilter = "all";
+  return f;
+}
+function libIds(){
+  const q = libQuery.trim().toLowerCase();
+  return bookIds().filter(id => { const p = bookProgress(id);
+    if(q && !(BOOKS[id].title + " " + (BOOKS[id].author || "")).toLowerCase().includes(q)) return false;
+    if(libFilter === "all") return true;
+    if(libFilter.startsWith("c:")) return collectionOf(id) === libFilter.slice(2);
+    if(libFilter === "fav") return !!(ST.fav||{})[id];
+    if(libFilter === "prog") return !isDaily(id) && p.started && p.pct < .995;
+    return true; });
+}
+/* tablet landscape and computer: the books on the left, the chosen one on the right (like Depo) */
+let lcolY = 0;
+function viewLibrarySplit(sel, daily){
+  const ids = bookIds();
+  if(!sel || !BOOKS[sel]){
+    const last = ST.last && BOOKS[ST.last.book] ? ST.last.book : null;
+    sel = daily ? (Object.keys(BOOKS).find(isDaily) || last) : (last || libIds()[0] || ids[0] || null);
+  }
+  const prevL = root.querySelector(".split > .lcol"); if(prevL) lcolY = prevL.scrollTop;
+  root.innerHTML = `<div class="split"><aside class="lcol"><div style="display:flex;justify-content:space-between;align-items:center"><h1 class="big">Bibliotecă</h1>
+      ${(USER.admin || USER.canAdd) && B.mode !== "local" ? `<button class="addbtn" id="addBook">${icon("plus")}Adaugă</button>` : ""}</div>
+    <label class="search">${icon("search")}<input id="q" type="search" placeholder="Caută o carte" value="${esc(libQuery)}"></label>
+    <div class="chips">${libFilters().map(([k, l]) => `<button class="chip ${libFilter === k ? "on" : ""}" data-f="${esc(k)}">${esc(l)}</button>`).join("")}</div>
+    <div class="blist" id="blist"></div></aside><section class="rcol" id="rcol"></section></div>`;
+  const row = id => { const b = BOOKS[id], p = bookProgress(id), n = chaptersOf(id).length;
+    const sub = isDaily(id) ? "Textul zilei" : [b.author, `${n} ${n === 1 ? "capitol" : "capitole"}`, playable(id).length ? fmtDur(p.total) : "doar text"].filter(Boolean).join(" · ");
+    return `<a class="brow ${id === sel ? "on" : ""}" href="#/${isDaily(id) ? "daily" : "book"}/${encodeURIComponent(id)}">${coverHTML(id)}
+      <span class="x"><b>${esc(b.title)}</b><small>${esc(sub)}</small>${p.started && !isDaily(id) ? `<div class="bar"><i style="width:${p.pct*100}%"></i></div>` : ""}</span></a>`; };
+  const draw = () => {
+    const list = libIds(), cols = collections(), q = libQuery.trim();
+    $("#blist").innerHTML = !list.length ? `<div class="empty">Nimic aici.</div>`
+      : libFilter === "all" && !q && cols.length > 1
+        ? cols.map(c => { const l = list.filter(id => collectionOf(id) === c); return l.length ? `<h2 class="sec">${esc(c)}</h2>${l.map(row).join("")}` : ""; }).join("")
+        : list.map(row).join("");
+  };
+  draw();
+  root.querySelector(".split > .lcol").scrollTop = lcolY;
+  root.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { libFilter = b.dataset.f; viewLibrarySplit(sel, daily); });
+  $("#q").addEventListener("input", e => { libQuery = e.target.value; draw(); });
+  const ab = $("#addBook"); if(ab) ab.onclick = addBookSheet;
+  const host = $("#rcol");
+  if(!sel){ host.innerHTML = `<div class="view">${appbar()}<div class="empty" style="margin-top:40px">Biblioteca e goală.</div></div>`; return; }
+  if(isDaily(sel)) viewDaily(sel, host); else viewBook(sel, host);
+}
 function viewLibrary(){
   const cols = collections();
-  const f = [["all","Toate"], ...cols.map(c => ["c:" + c, c]), ["fav","Favorite"], ["prog","În curs"]];
-  if(!f.some(([k]) => k === libFilter)) libFilter = "all";
+  const f = libFilters();
   root.innerHTML = `<div class="view">${appbar()}<div style="display:flex;justify-content:space-between;align-items:center"><h1 class="big">Bibliotecă</h1>
       ${(USER.admin || USER.canAdd) && B.mode !== "local" ? `<button class="addbtn" id="addBook">${icon("plus")}Adaugă</button>` : ""}</div>
     <label class="search">${icon("search")}<input id="q" type="search" placeholder="Caută o carte" value="${esc(libQuery)}"></label>
@@ -1366,13 +1601,7 @@ function viewLibrary(){
     <div id="libGrid"></div></div>`;
   const draw = () => {
     const q = libQuery.trim().toLowerCase();
-    const ids = bookIds().filter(id => { const p = bookProgress(id);
-      if(q && !(BOOKS[id].title + " " + (BOOKS[id].author || "")).toLowerCase().includes(q)) return false;
-      if(libFilter === "all") return true;
-      if(libFilter.startsWith("c:")) return collectionOf(id) === libFilter.slice(2);
-      if(libFilter === "fav") return !!(ST.fav||{})[id];
-      if(libFilter === "prog") return !isDaily(id) && p.started && p.pct < .995;
-      return true; });
+    const ids = libIds();
     const hidden = store.get("ab_hidden_adds", {}) || {};
     const prep = libFilter === "all" && !q ? myAdds().filter(([k, r]) => !hidden[k] && !bookOfAdd(r) && (addActive(r) || (r.status === "eroare" && Date.now() - (r.at || 0) < 3 * 864e5)))
       .sort((x, y) => (y[1].at || 0) - (x[1].at || 0)) : [];
@@ -1418,14 +1647,14 @@ function collectionPill(id){
   return `<div style="text-align:center"><button class="colpill" id="colPill" ${edit ? "" : "disabled"}>${esc(collectionOf(id))}${edit ? icon("edit") : ""}</button></div>`;
 }
 
-function viewBook(id){
+function viewBook(id, host = root){
   const b = BOOKS[id]; if(!b){ location.hash = "#/library"; return; }
-  if(b.kind === "daily") return viewDaily(id);
+  if(b.kind === "daily") return viewDaily(id, host);
   const chs = chaptersOf(id), p = bookProgress(id), r = resumePoint(id), fav = (ST.fav||{})[id];
   const playingThis = PL.book === id && !audio.paused;
   const textOnly = !playable(id).length, lastRead = store.get("ab_lastread_" + id, null);
   const label = textOnly ? (lastRead ? "Continuă să citești" : "Începe să citești") : playingThis ? "Pauză" : p.pct >= .995 ? "Ascultă din nou" : p.started ? "Continuă" : "Ascultă";
-  root.innerHTML = `<div class="view"><div class="bookbg" style="--h:${b.hue ?? hueOf(b.title)}">${b.cover ? `<img src="${esc(b.cover)}" alt="">` : ""}</div>
+  host.innerHTML = `<div class="view"><div class="bookbg" style="--h:${b.hue ?? hueOf(b.title)}">${b.cover ? `<img src="${esc(b.cover)}" alt="">` : ""}</div>
     ${appbar(`<button class="back" onclick="history.length > 1 ? history.back() : (location.hash='#/home')" aria-label="Înapoi">${icon("left")}</button>`)}
     <div class="bookhero">${coverHTML(id)}<h1>${esc(b.title)}</h1><div class="by">${esc(b.author || "")}</div>
       <div class="facts"><span>${b.lang === "ro" ? "Română" : "Engleză"}</span><span>${chs.length} ${chs.length === 1 ? "capitol" : "capitole"}</span><span>${textOnly ? (b.textOnly ? "Doar text" : "Doar text, deocamdată") : fmtDur(p.total)}</span>${b.sharedFrom ? `<span>De la ${esc(b.sharedBy || "un prieten")}</span>`
@@ -1463,7 +1692,7 @@ function viewBook(id){
   $("#bFav").onclick = () => toggleFav(id);
   const cp = $("#colPill"); if(cp && !cp.disabled) cp.onclick = () => collectionSheet(id);
   bindBookmarks(id); bindHighlights(id);
-  root.querySelectorAll("[data-c]").forEach(el => el.onclick = () => playChapter(id, el.dataset.c, {open: true}));
+  host.querySelectorAll("[data-c]").forEach(el => el.onclick = () => playChapter(id, el.dataset.c, {open: true}));
 }
 
 function moreSheet(id){
@@ -1610,16 +1839,23 @@ async function viewReader(bookId, cid){
   store.set("ab_lastread_" + bookId, cid);
   PL.spans = []; $("#selbar").classList.remove("on");
   const firstTime = !Object.keys(ST.hl || {}).length;
-  root.innerHTML = `<div class="view">${appbar(`<span class="rtools"><button class="back" id="rdBack" aria-label="Înapoi">${icon("left")}</button><button class="back aa" id="rdSize" aria-label="Mărimea textului">Aa</button></span>`)}
+  const own = ownNumbers(chs);
+  const side = !wide() ? "" : `<aside class="lcol rside">${coverHTML(bookId)}
+      <a class="bk" href="#/${isDaily(bookId) ? "daily" : "book"}/${encodeURIComponent(bookId)}">${esc(b.title)}</a><div class="by">${esc(b.author || "")}</div>
+      <div class="chs">${chs.map((c, k) => { const kk = chNum(c, k, own);
+        return `<a class="chrow ${c.id === cid ? "on" : ""}" href="${readerUrl(bookId, c.id)}"><span class="n">${kk.n}</span>
+          <span class="x"><b>${esc(kk.t)}</b><small>${c.pending ? "doar text" : fmtDur(c.dur)}</small></span></a>`; }).join("")}</div></aside>`;
+  root.innerHTML = (side ? `<div class="split">${side}<section class="rcol">` : "") + `<div class="view">${appbar(`<span class="rtools"><button class="back" id="rdBack" aria-label="Înapoi">${icon("left")}</button></span>`)}
     <div class="rhead"><div class="k">${esc(b.title)}${isDaily(bookId) || !chWhere(chs, ch) ? "" : ` · ${chWhere(chs, ch).toLowerCase()}`}</div>
       <h1>${esc(ch.title)}</h1><div id="rdAct"></div>
       ${firstTime ? `<p class="hint">Atinge o propoziție ca s-o subliniezi sau să pui un semn de carte.</p>` : ""}</div>
     <article class="rtext" id="rdText" style="font-size:${prefs().textSize}px"><p style="color:var(--muted)">Se încarcă textul…</p></article>
     <div class="actions rnav">${prev ? `<button class="btn plain" id="rdPrev">${icon("left")} Anterior</button>` : ""}
-      ${next ? `<button class="btn plain" id="rdNext">Următorul ›</button>` : ""}</div></div>`;
+      ${next ? `<button class="btn plain" id="rdNext">Următorul ›</button>` : ""}</div></div>` + (side ? `</section></div>` : "");
+  if(side){ const on = root.querySelector(".rside .chrow.on"), l = root.querySelector(".rside");
+    if(on && l) l.scrollTop = Math.max(0, on.offsetTop - l.clientHeight / 2); }
+  drawRbar();
   $("#rdBack").onclick = () => { location.hash = `#/book/${encodeURIComponent(bookId)}`; };
-  $("#rdSize").onclick = () => { const sizes = [16, 19, 23], v = sizes[(sizes.indexOf(prefs().textSize) + 1) % sizes.length];
-    save("prefs/textSize", v); $("#rdText").style.fontSize = v + "px"; toast(v === 16 ? "Text mic" : v === 19 ? "Text normal" : "Text mare"); };
   if(prev) $("#rdPrev").onclick = () => { location.hash = readerUrl(bookId, prev.id); };
   if(next) $("#rdNext").onclick = () => { location.hash = readerUrl(bookId, next.id); };
   drawReaderAction();
@@ -1665,6 +1901,47 @@ function drawReaderAction(){
     : live ? "" : `<button class="btn primary" id="rdPlay" style="max-width:280px;margin:0 auto">${icon("play", true)} ${resume ? "Ascultă de unde ai rămas" : "Ascultă capitolul"}</button>`;
   const pb = $("#rdPlay"); if(pb) pb.onclick = async () => { PL.userScroll = 0; await playChapter(RD.book, ch.id); drawReaderAction(); };
 }
+/* the reading bar: text size, light / dark right here (not only in Profil), full screen without distractions */
+const effTheme = () => document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+function setTheme(t){
+  store.set("ab_theme", t);
+  if(t === "auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
+  drawRbar();
+}
+function drawRbar(){
+  const bar = $("#rbar"); if(!bar) return;
+  const dark = effTheme() === "dark";
+  bar.innerHTML = `<button class="aa" id="rbSize" aria-label="Mărimea textului">Aa</button>
+    <button id="rbTheme">${icon(dark ? "sun" : "moon")}${dark ? "Luminos" : "Întunecat"}</button>
+    <button id="rbFocus">${document.body.classList.contains("focus") ? icon("unfull") + "Ieși" : icon("full") + "Ecran complet"}</button>`;
+  $("#rbSize").onclick = () => { const sizes = [16, 19, 23], v = sizes[(sizes.indexOf(prefs().textSize) + 1) % sizes.length];
+    save("prefs/textSize", v); const t = $("#rdText"); if(t) t.style.fontSize = v + "px"; toast(v === 16 ? "Text mic" : v === 19 ? "Text normal" : "Text mare"); };
+  $("#rbTheme").onclick = () => setTheme(dark ? "light" : "dark");
+  $("#rbFocus").onclick = () => setFocus(!document.body.classList.contains("focus"));
+}
+function setFocus(on){
+  document.body.classList.toggle("focus", on);
+  const d = document.documentElement;
+  if(on && d.requestFullscreen && !document.fullscreenElement) d.requestFullscreen().catch(() => {});
+  if(!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  drawRbar();
+  if(on) flashExit();
+}
+/* in full screen the exit button and the reading bar show for a moment when you move the mouse or scroll up */
+function flashExit(){ const x = $("#fexit"); if(!x) return; x.classList.add("show"); document.body.classList.add("chrome");
+  clearTimeout(flashExit.t); flashExit.t = setTimeout(() => { x.classList.remove("show"); document.body.classList.remove("chrome"); }, 2800); }
+document.addEventListener("fullscreenchange", () => { if(!document.fullscreenElement && document.body.classList.contains("focus")){ document.body.classList.remove("focus"); drawRbar(); } });
+addEventListener("mousemove", () => { if(document.body.classList.contains("focus")) flashExit(); }, {passive: true});
+/* while reading, scrolling down (or the text following the voice) hides the bars; scrolling up brings them back */
+let lastScrollY = 0;
+addEventListener("scroll", () => {
+  const y = scrollY, body = document.body;
+  if(body.classList.contains("reading")){
+    if(y > lastScrollY + 8 && y > 140) body.classList.add("immersive");
+    else if(y < lastScrollY - 8 || y < 90){ body.classList.remove("immersive"); if(body.classList.contains("focus")) flashExit(); }
+  }
+  lastScrollY = y;
+}, {passive: true});
 function highlightsOf(bookId, chId){
   return Object.entries(ST.hl || {}).filter(([k, v]) => v && v.book === bookId && (!chId || v.ch === chId) && ((BOOKS[bookId] || {}).chapters || {})[v.ch]).map(([k, v]) => ({k, ...v}));
 }
@@ -1833,6 +2110,9 @@ function viewProfile(){
       <div class="stat"><b>${streakDays()}</b><span>zile la rând</span></div>
       <div class="stat"><b>${done}</b><span>${done === 1 ? "carte terminată" : "cărți terminate"}</span></div>
       <div class="stat"><b>${chDone}</b><span>capitole</span></div></div>
+    <h2 class="sec">Obiectiv</h2>
+    <div class="set"><button class="setrow" style="width:100%" id="goalRow"><span>${(p2 => p2 ? `${p2.n} ${p2.unit} pe zi${ST.goal.remind ? ` · amintire la ${ST.goal.remind}` : ""}` : "Niciun obiectiv")(goalProgress())}</span>
+      <span style="color:var(--accent);font-weight:650">${ST.goal && ST.goal.n ? "Schimbă" : "Pune unul"}</span></button></div>
     <h2 class="sec">Preferințe</h2>
     <div class="set">
       <div class="setrow"><span>Viteză implicită</span>${seg("speed", [0.9, 1, 1.25, 1.5], fmtSpeed)}</div>
@@ -1873,9 +2153,9 @@ function viewProfile(){
       : e.message === "unsupported" ? "Telefonul sau browserul nu primește notificări" : "Nu s-au putut activa: " + (e.code || e.message)); }
     pb.disabled = false; viewProfile();
   };
-  root.querySelectorAll("#themeSeg [data-t]").forEach(b => b.onclick = () => { const t = b.dataset.t; store.set("ab_theme", t);
-    if(t === "auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t; viewProfile(); });
+  root.querySelectorAll("#themeSeg [data-t]").forEach(b => b.onclick = () => { setTheme(b.dataset.t); viewProfile(); });
   const hw = $("#howTo"); if(hw) hw.onclick = () => showOnboarding(true);
+  $("#goalRow").onclick = goalSheet;
   $("#logout").onclick = async () => { if(!confirm("Ieși din cont?")) return; audio.pause(); persist(true); await B.signOut(); location.hash = "#/home"; location.reload(); };
 }
 
@@ -2193,18 +2473,26 @@ function render(){
   if(!USER) return;
   const [ , tab = "home", arg, arg2] = (location.hash || "#/home").split("/");
   document.body.classList.toggle("reading", tab === "read");
+  $("#rbar").classList.toggle("hidden", tab !== "read");
+  if(tab !== "read"){ document.body.classList.remove("focus", "immersive"); if(document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
   if(tab !== "read"){ RD.shown = false; RD.live = false; RD.sel = null; PL.spans = []; $("#selbar").classList.remove("on"); }
   document.querySelectorAll("nav.tabs a").forEach(a => a.classList.toggle("on", a.dataset.tab === tab || ((tab === "book" || tab === "daily" || tab === "read") && a.dataset.tab === "library")));
-  if(tab === "library") viewLibrary(); else if(tab === "daily") viewDaily(); else if(tab === "book") viewBook(decodeURIComponent(arg || ""));
+  if(wide() && (tab === "library" || tab === "book" || tab === "daily")) viewLibrarySplit(tab === "library" ? null : decodeURIComponent(arg || ""), tab === "daily");
+  else if(tab === "library") viewLibrary(); else if(tab === "daily") viewDaily(); else if(tab === "book") viewBook(decodeURIComponent(arg || ""));
   else if(tab === "read") viewReader(decodeURIComponent(arg || ""), decodeURIComponent(arg2 || ""));
   else if(tab === "history") viewHistory(); else if(tab === "profile") viewProfile(); else viewHome();
 }
 window.addEventListener("hashchange", () => { closeSheet(); root.classList.add("anim"); render(); window.scrollTo(0, 0); setTimeout(() => root.classList.remove("anim"), 300); });
+/* tablet / computer: crossing the 1000 px line switches between one column and list + detail */
+const WIDE = matchMedia("(min-width:1000px)");
+const wide = () => WIDE.matches;
+WIDE.addEventListener("change", () => { if(USER) render(); });
 const tabsEl = $("#tabs");
 tabsEl.querySelector('[data-tab="home"]').innerHTML = icon("home") + "Acasă";
 tabsEl.querySelector('[data-tab="library"]').innerHTML = icon("lib") + "Bibliotecă";
 tabsEl.querySelector('[data-tab="history"]').innerHTML = icon("hist") + "Istoric";
 tabsEl.querySelector('[data-tab="profile"]').innerHTML = icon("user") + "Profil";
+$("#fexit").innerHTML = icon("unfull") + "Ieși din ecran complet"; $("#fexit").onclick = () => setFocus(false);
 
 const SPLASH = `<div class="splash"><div class="sp-logo"><span></span><span></span><span></span><span></span><span></span></div><div class="sp-name">Sona</div></div>`;
 let cacheT;
